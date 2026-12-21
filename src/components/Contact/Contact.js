@@ -2,7 +2,6 @@ import React, { useState, useRef } from "react";
 import { useSelector } from "react-redux";
 import emailjs from "emailjs-com";
 import { motion } from "framer-motion";
-import axios from "axios";
 import getTransitions from "../../utils/transitions";
 import Routing from "../Routing/Routing";
 import Footer from "../Footer/Footer";
@@ -35,55 +34,38 @@ function Contact() {
   const onFormSubmit = (e) => {
     e.preventDefault();
 
-    // Fetches Valid Email Conformation
-    axios({
-      method: "get",
-      url: `https://api.zerobounce.net/v2/validate?api_key=8fad08bdf271426d96d7e870df41d60f&email=${data.email}&ip_address=127.0.0.1`,
-    })
-      .then((res) => {
-        const status = res?.["data"]?.["status"];
-
-        if (status === "invalid") {
-          // Handles when entered invalid Email
-          notification.current?.("Please enter a valid Email!");
-        } else {
-          // contact Service
-          emailjs
-            .sendForm(
-              "service_115gbis",
-              "template_g27bwmi",
-              form.current,
-              "f4zrte3jDpvAWBo3h"
-            )
-            .then((res) => {
-              // On Successfully contacting
-              notification.current?.(
-                "Thanks for contacting me! I'll respond within 24 hours."
-              );
-            })
-            .catch((error) => {
-              // Faced Issue while contacting
-              notification.current?.(
-                "Service currently unavailable. Please try again later. Thank you."
-              );
-            });
-
-          e.target.reset();
-
-          // Resets Contact Details
-          setdata({
-            userName: "",
-            email: "",
-            message: "",
-          });
-        }
+    // contact Service
+    // (Email format is validated by the browser via the input's type="email".
+    // Third-party validation APIs need a secret key, so they must not be
+    // called from client-side code.)
+    emailjs
+      .sendForm(
+        "service_115gbis",
+        "template_g27bwmi",
+        form.current,
+        "f4zrte3jDpvAWBo3h"
+      )
+      .then(() => {
+        // On Successfully contacting
+        notification.current?.(
+          "Thanks for contacting me! I'll respond within 24 hours."
+        );
       })
-      .catch((err) => {
-        // Faced Issue while validating Email
+      .catch(() => {
+        // Faced Issue while contacting
         notification.current?.(
           "Service currently unavailable. Please try again later. Thank you."
         );
       });
+
+    e.target.reset();
+
+    // Resets Contact Details
+    setdata({
+      userName: "",
+      email: "",
+      message: "",
+    });
   };
 
   return (

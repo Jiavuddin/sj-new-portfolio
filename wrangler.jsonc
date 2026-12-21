@@ -1,0 +1,17 @@
+{
+  // Cloudflare Worker that serves the portfolio's static build (no server code)
+  "name": "jiavuddin-portfolio",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    // Create React App outputs the production build to ./build
+    "directory": "./build",
+    // React Router: unknown paths (e.g. /about on refresh) serve index.html
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    {
+      "pattern": "jiavuddin.com",
+      "custom_domain": true
+    }
+  ]
+}
