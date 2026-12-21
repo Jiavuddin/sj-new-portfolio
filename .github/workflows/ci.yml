@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint, build and check deploy limits
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Check exported pages
+        run: |
+          for page in index about projects contact resume mobileMenu 404 projects/0 projects/1 projects/2 projects/3 projects/4; do
+            test -f "out/$page.html" || { echo "::error::missing out/$page.html"; exit 1; }
+          done
+          test -f out/_headers || { echo "::error::missing out/_headers"; exit 1; }
+          test -f out/sitemap.xml || { echo "::error::missing out/sitemap.xml"; exit 1; }
+          test -f out/robots.txt || { echo "::error::missing out/robots.txt"; exit 1; }
+
+      - name: Check Cloudflare Workers static asset limits (25 MiB per file, 20,000 files)
+        run: |
+          big=$(find out -type f -size +25M)
+          if [ -n "$big" ]; then echo "::error::Files over 25 MiB: $big"; exit 1; fi
+          count=$(find out -type f | wc -l)
+          echo "Static files: $count"
+          [ "$count" -le 20000 ] || { echo "::error::Too many files ($count)"; exit 1; }
+
+      - name: Validate Wrangler config (dry run, no deploy)
+        run: npx wrangler deploy --dry-run
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: out
+          path: out
+          retention-days: 7

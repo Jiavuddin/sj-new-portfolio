@@ -58,3 +58,22 @@
         font-size: 38px !important;
     }
 }
+/* Blinking cursor (previously injected by the typewriter-effect package) */
+.Typewriter__cursor {
+    animation: Typewriter-cursor 1s infinite;
+    margin-left: 1px;
+}
+
+@keyframes Typewriter-cursor {
+    0% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

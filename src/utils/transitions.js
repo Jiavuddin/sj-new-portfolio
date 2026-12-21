@@ -1,4 +1,4 @@
-// Transition Config for framer motion
+// Transition Config for motion
 const getTransitions = (delay) => ({
     transition: { duration: 0.5, delay },
     initial: { opacity: 0, y: 20, scale: 0.98 },

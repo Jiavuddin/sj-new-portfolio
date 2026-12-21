@@ -188,3 +188,20 @@
         padding: 12px 28px;
     }
 }
+/* Project cards are links to their detail pages */
+.projects-card-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.projects-card-link:hover,
+.projects-card-link:focus-visible {
+    color: inherit;
+}
+
+/* Technology chips are spans now (buttons cannot sit inside links) */
+.project-card-btn {
+    display: inline-block;
+    line-height: 1.5;
+    text-align: center;
+}

@@ -1,75 +1,56 @@
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router';
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { motion } from 'framer-motion';
-import getTransitions from '../../utils/transitions';
-import routingPaths from '../../utils/constants/routingConstants';
+import { motion } from 'motion/react';
+import getTransitions from '@/utils/transitions';
+import routingPaths from '@/utils/constants/routingConstants';
 import './Routing.css';
 
-// Handles Route Messages
-const getRouteMsg = (pathname) => {
+// Next page and message for each page ("Explore More" flow through the site)
+const getNextRoute = (pathname) => {
     switch (pathname) {
         case routingPaths.home:
-            return 'Explore More About Me';
+            return { href: routingPaths.about, msg: 'Explore More About Me' };
         case routingPaths.about:
-            return 'Checkout My Projects';
+            return { href: routingPaths.projects, msg: 'Checkout My Projects' };
         case routingPaths.projects:
-            return 'Discover My Resume';
+            return { href: routingPaths.resume, msg: 'Discover My Resume' };
         case routingPaths.resume:
-            return 'Get in Touch!';
+            return { href: routingPaths.contact, msg: 'Get in Touch!' };
         case routingPaths.contact:
-            return 'Go Back Home';
+            return { href: routingPaths.home, msg: 'Go Back Home' };
         default:
-            return 'Back To Projects';
+            return { href: routingPaths.projects, msg: 'Back To Projects' };
     }
 };
 
+const MotionLink = motion.create(Link);
+
 function Routing() {
 
-    const navigate = useNavigate();
-
-    const location = useLocation();
+    // Access Current Route
+    const pathname = usePathname();
 
     // Access theme from store
     const theme = useSelector((state) => state.themeSlice.theme);
 
-    // Route Handler
-    const onClickRoute = () => {
-        switch (location?.pathname) {
-            case routingPaths.home:
-                navigate(routingPaths.about);
-                return;
-            case routingPaths.about:
-                navigate(routingPaths.projects);
-                return;
-            case routingPaths.projects:
-                navigate(routingPaths.resume);
-                return;
-            case routingPaths.resume:
-                navigate(routingPaths.contact);
-                return;
-            case routingPaths.contact:
-                navigate(routingPaths.home);
-                return;
-            default:
-                navigate(routingPaths.projects);
-                return;
-        }
-    };
+    const nextRoute = getNextRoute(pathname);
 
     return (
         <div>
 
-            <motion.p className="routing-p mt-3 mb-5" onClick={onClickRoute} {...getTransitions(1.9)}>
+            <MotionLink href={nextRoute.href} className="routing-p routing-link d-block mt-3 mb-5" {...getTransitions(1.9)}>
 
-                {getRouteMsg(location?.pathname)}
+                {nextRoute.msg}
 
                 {/* Renders Arrow Icon */}
-                <svg className={`arrow-svg ${theme ? "" : "arrow-svg-dark"}`} width="24" height="24" xmlns="http://www.w3.org/2000/svg" fillRule="evenodd" clipRule="evenodd">
+                <svg className={`arrow-svg ${theme ? "" : "arrow-svg-dark"}`} width="24" height="24" xmlns="http://www.w3.org/2000/svg" fillRule="evenodd" clipRule="evenodd" aria-hidden="true">
                     <path d="M21.883 12l-7.527 6.235.644.765 9-7.521-9-7.479-.645.764 7.529 6.236h-21.884v1h21.883z"></path>
                 </svg>
 
-            </motion.p>
+            </MotionLink>
 
         </div>
     );

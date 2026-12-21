@@ -192,3 +192,34 @@
         display: none;
     }
 }
+/* Logo is a link to the home page */
+.navbar-logo-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.navbar-logo-link:hover {
+    color: inherit;
+}
+
+/* Hamburger menu is a button for keyboard and screen-reader access */
+.navbar-hamburger-btn {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+
+    @media (min-width: 768px) {
+        display: none;
+    }
+}
+
+/* Keeps the logo's previous heading metrics now that it is not an <h1> */
+.navbar-logo-link .navbar-logo-h1 {
+    font-weight: 500;
+    line-height: 1.2;
+}

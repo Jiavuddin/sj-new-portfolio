@@ -1,74 +1,88 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { X } from "react-feather";
-import { useTransition } from "@react-spring/web";
-import { Container, Message, Button, Content, Life } from "./styles";
+'use client';
 
-let id = 0;
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import './Notification.css';
 
-function Notification({
-    config = { tension: 125, friction: 20, precision: 0.1 },
-    timeout = 3000,
-    children
-}) {
+// Toast notifications. The parent receives an `add(message)` function through
+// `onReady` and can call it to show a message for `timeout` milliseconds.
+function Notification({ onReady, timeout = 3000 }) {
 
     const [items, setItems] = useState([]);
 
-    const refMap = useMemo(() => new WeakMap(), []);
+    const nextId = useRef(0);
 
-    const cancelMap = useMemo(() => new WeakMap(), []);
+    const timers = useRef(new Map());
 
-    const transitions = useTransition(items, {
-        from: { opacity: 0, height: 0, life: "100%" },
-        keys: item => item.key,
-        enter: item => async (next, cancel) => {
-            cancelMap.set(item, cancel);
-            await next({ opacity: 1, height: refMap.get(item).offsetHeight });
-            await next({ life: "0%" });
-        },
-        leave: [{ opacity: 0 }, { height: 0 }],
-        onRest: (result, ctrl, item) => {
-            setItems(state => state.filter(i => i.key !== item.key));
-        },
-        config: (item, index, phase) => key =>
-            phase === "enter" && key === "life" ? { duration: timeout } : config
-    })
+    // Removes a notification and its timer
+    const remove = useCallback((key) => {
+        clearTimeout(timers.current.get(key));
+        timers.current.delete(key);
+        setItems(state => state.filter(item => item.key !== key));
+    }, []);
 
+    // Shows a new notification
+    const add = useCallback((msg) => {
+        const key = nextId.current++;
+        setItems(state => [...state, { key, msg }]);
+        timers.current.set(key, setTimeout(() => remove(key), timeout));
+    }, [remove, timeout]);
+
+    // Hands the add function to the parent
     useEffect(() => {
-        children(msg => {
-            setItems(state => [...state, { key: id++, msg }]);
-        });
-    }, [children]);
+        onReady?.(add);
+    }, [onReady, add]);
+
+    // Clears pending timers on unmount
+    useEffect(() => {
+        const pending = timers.current;
+        return () => pending.forEach(timer => clearTimeout(timer));
+    }, []);
 
     return (
-        <Container>
+        <div className='notification-container' role='status' aria-live='polite'>
 
-            {transitions(({ life, ...style }, item) => (
+            <AnimatePresence>
 
-                <Message style={style}>
+                {items.map(item => (
 
-                    <Content ref={ref => ref && refMap.set(item, ref)}>
+                    <motion.div
+                        key={item.key}
+                        className='notification-message'
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ type: 'spring', stiffness: 125, damping: 20 }}
+                    >
 
-                        <Life style={{ right: life }} />
+                        <div className='notification-content'>
 
-                        <p>{item.msg}</p>
+                            {/* Remaining-time bar */}
+                            <div className='notification-life' style={{ animationDuration: `${timeout}ms` }} />
 
-                        <Button
-                            onClick={e => {
-                                e.stopPropagation()
-                                if (cancelMap.has(item) && life.get() !== "0%")
-                                    cancelMap.get(item)()
-                            }}
-                        >
-                            <X size={20} />
-                        </Button>
+                            <p>{item.msg}</p>
 
-                    </Content>
+                            <button
+                                type='button'
+                                className='notification-close'
+                                aria-label='Dismiss notification'
+                                onClick={() => remove(item.key)}
+                            >
+                                <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                                    <line x1='18' y1='6' x2='6' y2='18'></line>
+                                    <line x1='6' y1='6' x2='18' y2='18'></line>
+                                </svg>
+                            </button>
 
-                </Message>
+                        </div>
 
-            ))}
+                    </motion.div>
 
-        </Container>
+                ))}
+
+            </AnimatePresence>
+
+        </div>
     );
 }
 

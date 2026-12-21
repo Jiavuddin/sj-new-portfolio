@@ -1,8 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-// Initializes Theme Slice state
+// Initializes Theme Slice state.
+// `true` = light theme. The real preference (session choice or system setting)
+// is applied on the client by AppShell, because storage and matchMedia don't
+// exist while pages are prerendered.
 const initialState = {
-    theme: sessionStorage.getItem('Theme') !== null ? JSON.parse(sessionStorage.getItem('Theme')) : window.matchMedia('(prefers-color-scheme: light)').matches,
+    theme: true,
 };
 
 // Configures Theme Slice

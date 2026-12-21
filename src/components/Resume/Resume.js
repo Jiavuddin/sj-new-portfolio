@@ -1,17 +1,16 @@
-import React from "react";
-import { useNavigate } from "react-router";
+"use client";
+
+import Link from "next/link";
 import { useSelector } from "react-redux";
-import { motion } from "framer-motion";
-import getTransitions from "../../utils/transitions";
-import routingPaths from "../../utils/constants/routingConstants";
+import { motion } from "motion/react";
+import getTransitions from "@/utils/transitions";
+import routingPaths from "@/utils/constants/routingConstants";
+import { RESUME } from "@/utils/constants/siteConstants";
 import Routing from "../Routing/Routing";
 import Footer from "../Footer/Footer";
 import "./Resume.css";
 
 function Resume() {
-  // Access Navigation Object
-  const navigate = useNavigate();
-
   // Access theme from store
   const theme = useSelector((state) => state.themeSlice.theme);
 
@@ -21,39 +20,32 @@ function Resume() {
         Resumé.
       </motion.h1>
 
-      <motion.p
-        className={`resume-p ${theme ? "" : "dark"} mb-4`}
-        {...getTransitions(1.3)}
-      >
+      <motion.p className={`resume-p ${theme ? "" : "dark"} mb-4`} {...getTransitions(1.3)}>
         Reach out to me via my&nbsp;
         {/* Navigates to Contact Page */}
-        <span onClick={() => navigate(routingPaths.contact)}>Contact Page</span>
+        <Link href={routingPaths.contact}>Contact Page</Link>
         &nbsp;and&nbsp;
-        {/* Navigates to Resume View Page */}
-        <span
-          onClick={() =>
-            window.open(
-              "https://drive.google.com/file/d/1otKRP0pZ95v0kaRlJH-ac7KygVoCLofI/view?usp=sharing"
-            )
-          }
-        >
+        {/* Opens the Resume in a new tab */}
+        <a href={RESUME.viewUrl} target="_blank" rel="noopener noreferrer">
           view
-        </span>
+        </a>
         &nbsp;or&nbsp;
         {/* Downloads the Resume */}
-        <a href="/assets/Resume/Front End Developer.pdf" download>
+        <a href={RESUME.pdf} download={RESUME.downloadName}>
           download
         </a>
         &nbsp;my resume.
       </motion.p>
 
-      {/* Renders Resume */}
-      <motion.img
-        alt="Resume"
-        className={`resume-img ${theme ? "" : "dark"} mb-4`}
-        src="/assets/Resume/Front End Developer.png"
-        {...getTransitions(1.6)}
-      />
+      {/* Renders Resume Preview (links to the full PDF) */}
+      <a href={RESUME.pdf} target="_blank" rel="noopener noreferrer" className="resume-img-link w-100" aria-label="Open resume PDF">
+        <motion.img
+          alt="Syed Jiavuddin's resume"
+          className={`resume-img ${theme ? "" : "dark"} mb-4`}
+          src={RESUME.preview}
+          {...getTransitions(1.6)}
+        />
+      </a>
 
       {/* Renders Routing Element */}
       <Routing />
@@ -61,8 +53,8 @@ function Resume() {
       {/* Renders Footer */}
       <Footer cond={true} />
 
-      {/* Maintains Spacing below the screen */}
-      {window.innerWidth >= 768 && <div className="resume-space-div"></div>}
+      {/* Maintains Spacing below the screen (tablet and desktop) */}
+      <div className="resume-space-div d-none d-md-block"></div>
     </div>
   );
 }

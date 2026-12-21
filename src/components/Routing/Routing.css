@@ -102,3 +102,12 @@
         }
     }
 }
+/* The "next page" prompt is a real link (keyboard + crawler friendly) */
+.routing-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.routing-link:hover {
+    color: inherit;
+}
