@@ -204,11 +204,18 @@
 
 /* Hamburger menu is a button for keyboard and screen-reader access */
 .navbar-hamburger-btn {
-    display: contents;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
     background: none;
     border: none;
     padding: 0;
     color: inherit;
+    cursor: pointer;
+
+    @media (min-width: 768px) {
+        display: none;
+    }
 }
 
 /* Keeps the logo's previous heading metrics now that it is not an <h1> */
