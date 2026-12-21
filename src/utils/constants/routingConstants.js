@@ -4,9 +4,11 @@ const routingPaths = {
     mobileNavMenu: '/mobileMenu',
     about: '/about',
     projects: '/projects',
-    projectDetails: '/projects/:projectId',
     contact: '/contact',
     resume: '/resume'
 };
+
+// Builds the URL of a project's details page
+export const getProjectDetailsPath = (projectId) => `${routingPaths.projects}/${projectId}`;
 
 export default routingPaths;

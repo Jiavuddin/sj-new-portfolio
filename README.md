@@ -1,109 +1,67 @@
-# Portfolio Website
+# Syed Jiavuddin — Portfolio
 
-Welcome to my portfolio website! This ReactJS-based application showcases my skills, projects, and information about me.
+Personal portfolio served at **https://jiavuddin.com**.
 
-## Table of Contents
+- **Framework:** Next.js 16 (App Router) with React 19, exported as a static site (`output: 'export'`)
+- **Hosting:** Cloudflare Workers Static Assets (no server code runs in production)
+- **UI:** React Bootstrap, Motion (animations), Font Awesome, Redux Toolkit (theme state)
+- **Contact form:** EmailJS from the browser
 
-- [Portfolio Website](#portfolio-website)
-  - [Table of Contents](#table-of-contents)
-  - [Introduction](#introduction)
-  - [App Level Functionalities](#app-level-functionalities)
-  - [Detail Page Explanation](#detail-page-explanation)
-    - [Home Page](#home-page)
-    - [About Me Page](#about-me-page)
-    - [Projects Page](#projects-page)
-    - [Resume Page](#resume-page)
-    - [Contact Page](#contact-page)
-  - [How to Run Locally](#how-to-run-locally)
-  - [Contributing](#contributing)
-  - [Roadmap](#roadmap)
-  - [Credits](#credits)
-  - [License](#license)
+## Getting started
 
-## Introduction
+Requires Node.js 20.9 or later (see `.nvmrc`).
 
-This portfolio website is built using ReactJS, featuring a clean and responsive design. It includes several key features to enhance user experience, such as a dynamic light/dark theme, a unique loader, and seamless navigation through various sections.
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-## App Level Functionalities
+## Scripts
 
-- **Light/Dark Theme:**
-  - The application supports a dynamic light/dark theme.
-  - The default theme is based on the user's system theme and persists across reloads.
-  - Users can manually switch between light and dark themes, overriding the system theme.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Static export to `./out` |
+| `npm run lint` | ESLint (Next.js core-web-vitals rules) |
+| `npm run preview` | Build, then serve `./out` locally with Wrangler — same routing, 404 handling and `_headers` as production |
+| `npm run deploy` | Build and deploy to Cloudflare (normally done by Workers Builds on push to `main`) |
 
-- **Loader:**
-  - A custom-designed loader provides a visually appealing experience during page loading.
+## Project structure
 
-- **Navigation:**
-  - The navigation bar facilitates easy access to different sections: Home, About Me, Projects, and Contact.
-  - A footer includes links to various profiles: Github, Gitlab, LinkedIn, Leetcode, YouTube, and a dedicated Resume page.
+```
+src/
+  app/                 Routes, metadata, sitemap.xml, robots.txt, manifest
+    projects/[projectId]/  One prerendered page per project
+  components/          Client components (one folder per component + CSS)
+  data/projects.js     Project content (single source of truth)
+  hooks/               Shared hooks (useMediaQuery)
+  styles/              Global styles
+  utils/               Constants, Redux store, helpers
+public/
+  _headers             Security headers for Cloudflare
+  assets/              Images, project demos, resume
+  fonts/               Self-hosted fonts
+```
 
-## Detail Page Explanation
+## Deployment
 
-### Home Page
+Cloudflare **Workers Builds** deploys every push to `main`:
 
-- Displays a personalized greeting, name, and roles with a typewriter effect.
-- Includes an image of the system setup, a plant, and a coffee, enhancing the user's connection to the developer.
+| Setting | Value |
+|---|---|
+| Worker name | `jiavuddin-portfolio` (must match `wrangler.jsonc`) |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
 
-### About Me Page
+`wrangler.jsonc` serves `./out`, returns `404.html` (with a 404 status) for unknown URLs, and attaches the `jiavuddin.com` custom domain.
 
-- Three concise paragraphs introducing myself.
-- A section detailing my tech stack, work experience, education, and completed courses.
+### Limits to keep in mind
 
-### Projects Page
+- Cloudflare serves static files up to **25 MiB each**. Project demos are animated WebP (1280px, 12 fps), not GIF or MP4 — animated images play in every browser, while video on Workers static assets can fail in Safari (no range requests).
+- CI fails the build if any file in `./out` exceeds the limit.
 
-- Lists projects with images and overlays that provide project details on hover.
-- Clicking on a project navigates to a detailed project page with project title, description, GIF, technical insights, live link, credentials, and Github repo link.
+## Security
 
-### Resume Page
-
-- A brief description of myself with links to the contact page and options to view or download my resume.
-- Includes an image of my resume.
-
-### Contact Page
-
-- A one-liner allowing users to directly email me.
-- A form for users to provide their name, email, and a message.
-  - Utilizes a third-party service to validate email addresses.
-  - Sends an email to the developer upon successful submission, and simultaneously, the user will receive an autogenerated email.
-  - Provides appropriate notifications for success, invalid email, or service unavailability.
-
-## How to Run Locally
-
-1. Clone the repository: `git clone https://github.com/Jiavuddin/sj-portfolio.git`
-2. Navigate to the project directory: `cd sj-portfolio`
-3. Install dependencies: `npm install`
-4. Start the development server: `npm start`
-5. Open your browser and visit `http://localhost:3000` to view the application.
-
-## Contributing
-
-If you want to contribute to this project, follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature: `git checkout -b feature-name`
-3. Commit your changes: `git commit -m 'Add some feature'`
-4. Push to the branch: `git push origin feature-name`
-5. Submit a pull request.
-
-## Roadmap
-
-As the portfolio evolves, here are some potential future enhancements:
-
-- **Open Source Contributions:**
-  - Explore opportunities for contributing to open-source projects.
-  - Showcase contributions and involvement in the wider developer community.
-
-- **Freelance Work:**
-  - Consider taking on freelance projects to diversify the portfolio.
-  - Highlight freelance work and collaborations with clients.
-
-These additions aim to provide a broader perspective on my skills and experiences, reflecting a commitment to continuous learning and engagement with the wider tech community.
-
-## Credits
-
-- The website design was inspired by [CodeWonders](https://www.codewonders.dev/), with a unique implementation developed for this project.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+- Static export: no Node.js server, API routes or middleware are deployed.
+- `public/_headers` sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and a Content-Security-Policy (currently Report-Only).
+- **Never put secret keys in this repo or in client code.** Everything under `src/` ships to the browser. The EmailJS IDs in `src/utils/constants/siteConstants.js` are public by design — restrict allowed origins in the EmailJS dashboard.

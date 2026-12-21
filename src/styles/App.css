@@ -95,3 +95,7 @@
     color: var(--background-color-dark);
     background: var(--background-color-light);
 }
+/* Semantic <main> wrapper that keeps the original flex layout of .app */
+.app-main {
+    display: contents;
+}

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+'use client';
+
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Collapse } from 'react-bootstrap';
-import { motion } from 'framer-motion';
-import getTransitions from '../../utils/transitions';
+import { motion } from 'motion/react';
+import getTransitions from '@/utils/transitions';
 import Routing from '../Routing/Routing';
 import Footer from '../Footer/Footer';
 import './About.css';
@@ -12,7 +14,7 @@ const experienceAndEdu = {
     // Maintains Work Experience Details
     work: {
         hcl: {
-            logo: "HCL.svg",
+            logo: "Hcl.svg",
             alt: "HCL Logo",
             title: "HCL Tech",
             client: "Uber",
@@ -31,7 +33,7 @@ const experienceAndEdu = {
             ]
         },
         birbal: {
-            logo: "Birbal.png",
+            logo: null, // TODO: add public/assets/About/Birbal.png and set "Birbal.png"
             alt: "BirbalAI Logo",
             title: "Birbal AI Tech",
             client: "Reach Mobile",
@@ -161,10 +163,10 @@ function About() {
                 I am a driven Lead Engineer with a proven track record of designing and building dynamic, high-performance frontend applications. My expertise is deeply rooted in React.js and Next.js, where I pair modern state management through Redux Toolkit with a relentless focus on optimizing Core Web Vitals to maximize rendering speed and user interactivity. I am deeply passionate about writing clean, maintainable code and bringing a detail-oriented approach to robust testing architectures.
                 <br />
                 <br />
-                Beyond my professional life, I find inspiration in the world of entertainment. Whether engaged in intense BGMI battles, captivated by the immersive storytelling of anime series, or exploring the occasional movie, I'm a storyteller at heart. I also enjoy creating content that offers fellow BGMI enthusiasts a glimpse into my gaming adventures.
+                Beyond my professional life, I find inspiration in the world of entertainment. Whether engaged in intense BGMI battles, captivated by the immersive storytelling of anime series, or exploring the occasional movie, I&apos;m a storyteller at heart. I also enjoy creating content that offers fellow BGMI enthusiasts a glimpse into my gaming adventures.
                 <br />
                 <br />
-                I'm actively seeking collaborative opportunities where I can leverage my expertise to deliver intuitive, secure, and user-centric software solutions. Let's join forces to engineer highly engaging, accessible web experiences and elevate the digital landscape.
+                I&apos;m actively seeking collaborative opportunities where I can leverage my expertise to deliver intuitive, secure, and user-centric software solutions. Let&apos;s join forces to engineer highly engaging, accessible web experiences and elevate the digital landscape.
             </motion.p>
 
             {/* Renders tech Stack Section Heading */}
@@ -352,14 +354,28 @@ function About() {
                         <div key={item}>
 
                             {/* Renders Section Collapsable Heading */}
-                            <motion.div className='about-collapsable-div' onClick={() => onClickCollapsable(item)} {...getTransitions(2.2)}>
+                            <motion.div
+                                className='about-collapsable-div'
+                                role='button'
+                                tabIndex={0}
+                                aria-expanded={collapsable[item]}
+                                aria-controls={`about-section-${item}`}
+                                onClick={() => onClickCollapsable(item)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        onClickCollapsable(item);
+                                    }
+                                }}
+                                {...getTransitions(2.2)}
+                            >
 
                                 <h1>{item[0].toUpperCase() + item.slice(1)}</h1>
 
                                 {collapsable[item] ? (
-                                    <i className="fa-solid fa-minus"></i>
+                                    <i className="fa-solid fa-minus" aria-hidden="true"></i>
                                 ) : (
-                                    <i className="fa-solid fa-plus"></i>
+                                    <i className="fa-solid fa-plus" aria-hidden="true"></i>
                                 )}
 
                             </motion.div>
@@ -367,7 +383,7 @@ function About() {
                             {/* Renders Collapsable Section */}
                             <Collapse in={collapsable[item]}>
 
-                                <div>
+                                <div id={`about-section-${item}`}>
 
                                     {/* Renders List of Subsections under section  */}
                                     {Object.keys(experienceAndEdu[item]).map(subItem => {
@@ -382,11 +398,13 @@ function About() {
                                                 <div className="about-card-div">
 
                                                     {/* Renders Subsection Logo */}
-                                                    <img
-                                                        alt={dataObj?.['alt']}
-                                                        src={`/assets/About/${theme ? dataObj?.['logo'] : dataObj?.['logoDark'] ?? dataObj?.['logo']}`}
-                                                        className={`about-img ${subItem === "sathyabama" ? 'about-edu-img' : ''} mb-3 mb-md-0`}
-                                                    />
+                                                    {!!dataObj?.['logo'] && (
+                                                        <img
+                                                            alt={dataObj?.['alt'] ?? `${dataObj?.['title']} logo`}
+                                                            src={`/assets/About/${theme ? dataObj?.['logo'] : dataObj?.['logoDark'] ?? dataObj?.['logo']}`}
+                                                            className={`about-img ${subItem === "sathyabama" ? 'about-edu-img' : ''} mb-3 mb-md-0`}
+                                                        />
+                                                    )}
 
                                                     <div className='about-card-company-div'>
 
